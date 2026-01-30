@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:todo_cubit_bloc/controllers/task_cubit.dart';
+import 'package:todo_cubit_bloc/controllers/task_bloc.dart';
+import 'package:todo_cubit_bloc/controllers/task_event.dart';
 import 'package:uuid/uuid.dart';
 
 import 'models/task_model.dart';
@@ -23,8 +24,8 @@ class ToDo extends StatelessWidget {
           backgroundColor: Colors.blue,
         ),
         body: BlocProvider(
-          create: (context) => TaskCubit(),
-          child: BlocBuilder<TaskCubit, TaskState>(
+          create: (context) => TaskBloc(),
+          child: BlocBuilder<TaskBloc, TaskState>(
             builder: (context, state) {
               return Column(
                 children: [
@@ -35,11 +36,13 @@ class ToDo extends StatelessWidget {
                   ElevatedButton(
                     onPressed: () {
                       if (controller.text.trim() == "") return;
-                      context.read<TaskCubit>().addTask(
-                        TaskModel(
-                          id: Uuid().v4(),
-                          title: controller.text,
-                          isCompleted: false,
+                      context.read<TaskBloc>().add(
+                        AddTaskEvent(
+                          TaskModel(
+                            id: Uuid().v4(),
+                            title: controller.text,
+                            isCompleted: false,
+                          ),
                         ),
                       );
                       controller.clear();
@@ -55,15 +58,15 @@ class ToDo extends StatelessWidget {
                           leading: Checkbox(
                             value: state.tasksList[index].isCompleted,
                             onChanged: (value) {
-                              context.read<TaskCubit>().toggleTask(
-                                state.tasksList[index].id,
+                              context.read<TaskBloc>().add(
+                                ToggleTaskEvent(state.tasksList[index].id),
                               );
                             },
                           ),
                           trailing: IconButton(
                             onPressed: () {
-                              context.read<TaskCubit>().removeTask(
-                                state.tasksList[index].id,
+                              context.read<TaskBloc>().add(
+                                RemoveTaskEvent(state.tasksList[index].id),
                               );
                             },
                             icon: Icon(Icons.delete),
